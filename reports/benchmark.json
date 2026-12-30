@@ -1,0 +1,280 @@
+{
+  "project": "MetroSense",
+  "asset_id": "APU-METRO-PT3-01",
+  "dataset": "UCI MetroPT-3",
+  "split_scope": {
+    "train": "2020-02-01T00:00:00 to 2020-03-01T00:00:00",
+    "calibration": "2020-03-01T00:00:00 to 2020-04-01T00:00:00",
+    "untouched_test": "2020-04-01T00:00:00 to 2020-09-01T00:00:00",
+    "test_windows": 89256,
+    "gapped_test_windows": 1136,
+    "window_size": 60,
+    "stride": 12,
+    "calibration_quantile": 0.995,
+    "hysteresis_trigger_k": 3,
+    "hysteresis_clear_m": 5,
+    "dedup_cooldown_minutes": 180,
+    "near_failure_precursor_hours": 48
+  },
+  "training_metadata": {
+    "seed": 42,
+    "train_window_count": 17900,
+    "calib_window_count": 19200,
+    "window_size": 60,
+    "stride": 12,
+    "calibration_quantile": 0.995,
+    "calibration_stats": {
+      "zscore": {
+        "calib_p50": 0.995682,
+        "calib_p95": 2.384744,
+        "calib_p99": 2.683746,
+        "frozen_threshold": 2.711359,
+        "calib_exceedance_rate": 0.005
+      },
+      "isolation_forest": {
+        "calib_p50": 0.393829,
+        "calib_p95": 0.632243,
+        "calib_p99": 0.654143,
+        "frozen_threshold": 0.659124,
+        "calib_exceedance_rate": 0.005
+      },
+      "autoencoder": {
+        "calib_p50": 0.022191,
+        "calib_p95": 0.788336,
+        "calib_p99": 0.984665,
+        "frozen_threshold": 1.085557,
+        "calib_exceedance_rate": 0.005
+      }
+    },
+    "autoencoder_train_losses": [
+      0.132549,
+      0.028069,
+      0.017201,
+      0.010345,
+      0.007104,
+      0.005529,
+      0.004686,
+      0.004121,
+      0.003747,
+      0.003463,
+      0.003265,
+      0.003076
+    ],
+    "autoencoder_training_seconds": 11.708
+  },
+  "models": {
+    "zscore": {
+      "model_name": "zscore",
+      "threshold": 2.711359,
+      "test_windows": 89256,
+      "raw_above_threshold_windows": 4143,
+      "alerts_opened_after_hysteresis_dedup": 26,
+      "deduplicated_window_hits": 4052,
+      "confirmed_failure_alerts": 4,
+      "near_failure_precursor_alerts": 1,
+      "false_alarms_outside_buffer": 21,
+      "false_alarms_outside_confirmed": 22,
+      "false_alarms_per_day_outside_buffer": 0.1374,
+      "false_alarms_per_day_outside_confirmed": 0.1439,
+      "episode_recall_confirmed": 1.0,
+      "episode_recall_with_precursor": 1.0,
+      "episodes_detected_confirmed": 4,
+      "episodes_detected_with_precursor": 4,
+      "total_episodes": 4,
+      "time_under_alarm_hours": 138.454,
+      "monitored_hours": 2950.449,
+      "time_under_alarm_pct": 4.693,
+      "p50_scoring_latency_ms": 0.0283,
+      "p95_scoring_latency_ms": 0.0457,
+      "replay_throughput_windows_per_sec": 197280.0,
+      "episode_details": [
+        {
+          "episode_id": "F1",
+          "start_time": "2020-04-18T00:00:00",
+          "end_time": "2020-04-18T23:59:00",
+          "detected_confirmed_window": true,
+          "detected_precursor_or_failure": true,
+          "detection_phase": "confirmed_failure",
+          "first_alert_at": "2020-04-18T00:36:12",
+          "lead_time_hours": -0.603,
+          "peak_score": 3.5503
+        },
+        {
+          "episode_id": "F2",
+          "start_time": "2020-05-29T23:30:00",
+          "end_time": "2020-05-30T06:00:00",
+          "detected_confirmed_window": true,
+          "detected_precursor_or_failure": true,
+          "detection_phase": "near_failure_precursor",
+          "first_alert_at": "2020-05-29T23:28:58",
+          "lead_time_hours": 0.017,
+          "peak_score": 3.1476
+        },
+        {
+          "episode_id": "F3",
+          "start_time": "2020-06-05T10:00:00",
+          "end_time": "2020-06-07T14:30:00",
+          "detected_confirmed_window": true,
+          "detected_precursor_or_failure": true,
+          "detection_phase": "near_failure_precursor",
+          "first_alert_at": "2020-06-03T10:19:43",
+          "lead_time_hours": 47.671,
+          "peak_score": 3.7924
+        },
+        {
+          "episode_id": "F4",
+          "start_time": "2020-07-15T14:30:00",
+          "end_time": "2020-07-15T19:00:00",
+          "detected_confirmed_window": true,
+          "detected_precursor_or_failure": true,
+          "detection_phase": "confirmed_failure",
+          "first_alert_at": "2020-07-15T14:39:55",
+          "lead_time_hours": -0.165,
+          "peak_score": 3.0678
+        }
+      ]
+    },
+    "isolation_forest": {
+      "model_name": "isolation_forest",
+      "threshold": 0.659124,
+      "test_windows": 89256,
+      "raw_above_threshold_windows": 368,
+      "alerts_opened_after_hysteresis_dedup": 33,
+      "deduplicated_window_hits": 119,
+      "confirmed_failure_alerts": 3,
+      "near_failure_precursor_alerts": 0,
+      "false_alarms_outside_buffer": 30,
+      "false_alarms_outside_confirmed": 30,
+      "false_alarms_per_day_outside_buffer": 0.1963,
+      "false_alarms_per_day_outside_confirmed": 0.1963,
+      "episode_recall_confirmed": 0.25,
+      "episode_recall_with_precursor": 0.25,
+      "episodes_detected_confirmed": 1,
+      "episodes_detected_with_precursor": 1,
+      "total_episodes": 4,
+      "time_under_alarm_hours": 11.303,
+      "monitored_hours": 2950.449,
+      "time_under_alarm_pct": 0.383,
+      "p50_scoring_latency_ms": 7.248,
+      "p95_scoring_latency_ms": 9.6374,
+      "replay_throughput_windows_per_sec": 30164.3,
+      "episode_details": [
+        {
+          "episode_id": "F1",
+          "start_time": "2020-04-18T00:00:00",
+          "end_time": "2020-04-18T23:59:00",
+          "detected_confirmed_window": false,
+          "detected_precursor_or_failure": false,
+          "detection_phase": "missed",
+          "first_alert_at": null,
+          "lead_time_hours": null,
+          "peak_score": 0.0
+        },
+        {
+          "episode_id": "F2",
+          "start_time": "2020-05-29T23:30:00",
+          "end_time": "2020-05-30T06:00:00",
+          "detected_confirmed_window": false,
+          "detected_precursor_or_failure": false,
+          "detection_phase": "missed",
+          "first_alert_at": null,
+          "lead_time_hours": null,
+          "peak_score": 0.0
+        },
+        {
+          "episode_id": "F3",
+          "start_time": "2020-06-05T10:00:00",
+          "end_time": "2020-06-07T14:30:00",
+          "detected_confirmed_window": true,
+          "detected_precursor_or_failure": true,
+          "detection_phase": "confirmed_failure",
+          "first_alert_at": "2020-06-05T14:19:38",
+          "lead_time_hours": -4.327,
+          "peak_score": 0.6882
+        },
+        {
+          "episode_id": "F4",
+          "start_time": "2020-07-15T14:30:00",
+          "end_time": "2020-07-15T19:00:00",
+          "detected_confirmed_window": false,
+          "detected_precursor_or_failure": false,
+          "detection_phase": "missed",
+          "first_alert_at": null,
+          "lead_time_hours": null,
+          "peak_score": 0.0
+        }
+      ]
+    },
+    "autoencoder": {
+      "model_name": "autoencoder",
+      "threshold": 1.085557,
+      "test_windows": 89256,
+      "raw_above_threshold_windows": 4994,
+      "alerts_opened_after_hysteresis_dedup": 53,
+      "deduplicated_window_hits": 4815,
+      "confirmed_failure_alerts": 4,
+      "near_failure_precursor_alerts": 5,
+      "false_alarms_outside_buffer": 44,
+      "false_alarms_outside_confirmed": 49,
+      "false_alarms_per_day_outside_buffer": 0.2879,
+      "false_alarms_per_day_outside_confirmed": 0.3206,
+      "episode_recall_confirmed": 1.0,
+      "episode_recall_with_precursor": 1.0,
+      "episodes_detected_confirmed": 4,
+      "episodes_detected_with_precursor": 4,
+      "total_episodes": 4,
+      "time_under_alarm_hours": 168.848,
+      "monitored_hours": 2950.449,
+      "time_under_alarm_pct": 5.723,
+      "p50_scoring_latency_ms": 0.3234,
+      "p95_scoring_latency_ms": 0.4579,
+      "replay_throughput_windows_per_sec": 104525.1,
+      "episode_details": [
+        {
+          "episode_id": "F1",
+          "start_time": "2020-04-18T00:00:00",
+          "end_time": "2020-04-18T23:59:00",
+          "detected_confirmed_window": true,
+          "detected_precursor_or_failure": true,
+          "detection_phase": "near_failure_precursor",
+          "first_alert_at": "2020-04-16T00:27:25",
+          "lead_time_hours": 47.543,
+          "peak_score": 5.706
+        },
+        {
+          "episode_id": "F2",
+          "start_time": "2020-05-29T23:30:00",
+          "end_time": "2020-05-30T06:00:00",
+          "detected_confirmed_window": true,
+          "detected_precursor_or_failure": true,
+          "detection_phase": "near_failure_precursor",
+          "first_alert_at": "2020-05-29T23:23:02",
+          "lead_time_hours": 0.116,
+          "peak_score": 5.8413
+        },
+        {
+          "episode_id": "F3",
+          "start_time": "2020-06-05T10:00:00",
+          "end_time": "2020-06-07T14:30:00",
+          "detected_confirmed_window": true,
+          "detected_precursor_or_failure": true,
+          "detection_phase": "near_failure_precursor",
+          "first_alert_at": "2020-06-03T10:13:46",
+          "lead_time_hours": 47.771,
+          "peak_score": 11.1465
+        },
+        {
+          "episode_id": "F4",
+          "start_time": "2020-07-15T14:30:00",
+          "end_time": "2020-07-15T19:00:00",
+          "detected_confirmed_window": true,
+          "detected_precursor_or_failure": true,
+          "detection_phase": "near_failure_precursor",
+          "first_alert_at": "2020-07-14T02:24:11",
+          "lead_time_hours": 36.097,
+          "peak_score": 2.2539
+        }
+      ]
+    }
+  }
+}

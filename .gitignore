@@ -1,0 +1,38 @@
+# Python & virtualenvs
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Raw & processed datasets, model checkpoints, local DBs & caches
+data/raw/
+data/processed/
+data/partitions/
+*.csv
+*.parquet
+*.zip
+*.db
+*.db-*
+*.sqlite
+*.pt
+*.pth
+*.onnx
+*.pkl
+*.joblib
+artifacts/checkpoints/
+logs/
+
+# Keep small checked-in benchmark/evidence reports & UI screenshots
+!reports/
+!reports/**
+
+# Node / frontend build artifacts if applicable
+frontend/node_modules/
+
+# Secrets & environment
+.env
+.env.local
+*.key
+*.pem

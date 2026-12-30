@@ -1,0 +1,35 @@
+MetroSense — Verification & Test Execution Log
+Date: 2026-12-30
+Python: 3.12.1 (.venv)
+
+1. Static Lint Check
+Command: .\.venv\Scripts\ruff.exe check source tests scripts
+Exit Code: 0
+Result: All checks passed! (0 errors)
+
+2. Unit, Data Quality, Leakage, Restart, Idempotency & API Integration Suite
+Command: .\.venv\Scripts\pytest.exe -v
+Exit Code: 0
+Timing: 12.40s
+Passed: 5 / 5 (Failed: 0, Skipped: 0)
+Tests:
+- tests/test_metrosense.py::test_ingest_rejects_missing_channels PASSED
+- tests/test_metrosense.py::test_ingest_handles_duplicate_timestamps_gaps_and_bad_rows PASSED
+- tests/test_metrosense.py::test_sliding_windows_flag_gaps_and_scaler_uses_only_train PASSED
+- tests/test_metrosense.py::test_hysteresis_deduplication_and_work_order_idempotency PASSED
+- tests/test_metrosense.py::test_end_to_end_replay_restart_and_api PASSED
+
+3. Real End-to-End Live Server + Playwright UI Check (against real MetroPT-3 partitions)
+Command: .\.venv\Scripts\python.exe scripts\smoke_e2e.py
+Exit Code: 0
+Timing: 16s
+Result:
+- Replay state: cursor_window_index=37241, last_timestamp=2020-06-05T13:55:50, total_windows_replayed=180, total_alerts_opened=1, total_alerts_deduplicated=121
+- Browser check (headless Chrome): zero console errors, zero page errors, bench_rows=3, chart_svgs=12
+- Screenshot saved: reports/ui_dashboard.png
+
+4. Data Ingestion, Model Training & Chronological Benchmark
+Commands:
+- .\.venv\Scripts\python.exe scripts\ingest.py -> Exit Code 0 (1,516,948 rows -> 8 monthly Parquet partitions)
+- .\.venv\Scripts\python.exe scripts\train.py -> Exit Code 0 (17,900 train windows, 19,200 calibration windows; autoencoder train time 11.708s)
+- .\.venv\Scripts\python.exe scripts\benchmark.py -> Exit Code 0 (89,256 identical test windows evaluated)

@@ -1,0 +1,151 @@
+seed: 42
+asset_id: "APU-METRO-PT3-01"
+asset_name: "Metro Train Air Production Unit (Compressor)"
+
+dataset:
+  name: "UCI MetroPT-3"
+  url: "https://archive.ics.uci.edu/dataset/791/metropt+3+dataset"
+  download_url: "https://archive.ics.uci.edu/static/public/791/metropt+3+dataset.zip"
+  doi: "10.24432/C5VW3R"
+  license: "CC BY 4.0"
+
+splits:
+  train_start: "2020-02-01T00:00:00"
+  train_end: "2020-03-01T00:00:00"
+  calibration_start: "2020-03-01T00:00:00"
+  calibration_end: "2020-04-01T00:00:00"
+  test_start: "2020-04-01T00:00:00"
+  test_end: "2020-09-01T00:00:00"
+
+windowing:
+  window_size: 60
+  stride: 12
+  max_gap_seconds: 120.0
+  sampling_nominal_seconds: 10.0
+
+decision:
+  calibration_quantile: 0.995
+  hysteresis_trigger_k: 3
+  hysteresis_clear_m: 5
+  dedup_cooldown_minutes: 180
+  near_failure_precursor_hours: 48
+
+models:
+  zscore:
+    clip_z: 20.0
+    aggregation: "rms"
+  isolation_forest:
+    n_estimators: 150
+    contamination: 0.005
+    max_samples: 4096
+  autoencoder:
+    hidden_dim: 24
+    latent_dim: 8
+    epochs: 12
+    batch_size: 128
+    learning_rate: 0.001
+
+sensors:
+  analog:
+    - name: "TP2"
+      unit: "bar"
+      min_bound: -1.0
+      max_bound: 15.0
+      description: "Compressor pressure"
+    - name: "TP3"
+      unit: "bar"
+      min_bound: -1.0
+      max_bound: 15.0
+      description: "Pneumatic panel pressure"
+    - name: "H1"
+      unit: "bar"
+      min_bound: -1.0
+      max_bound: 15.0
+      description: "Cyclonic separator discharge pressure drop"
+    - name: "DV_pressure"
+      unit: "bar"
+      min_bound: -1.0
+      max_bound: 15.0
+      description: "Air dryer towers discharge pressure drop"
+    - name: "Reservoirs"
+      unit: "bar"
+      min_bound: -1.0
+      max_bound: 15.0
+      description: "Downstream reservoir pressure"
+    - name: "Oil_temperature"
+      unit: "degC"
+      min_bound: -20.0
+      max_bound: 150.0
+      description: "Compressor oil temperature"
+    - name: "Motor_current"
+      unit: "A"
+      min_bound: -1.0
+      max_bound: 40.0
+      description: "Three-phase motor current (one phase)"
+  digital:
+    - name: "COMP"
+      unit: "binary"
+      min_bound: 0.0
+      max_bound: 1.0
+      description: "Air intake valve signal"
+    - name: "DV_eletric"
+      unit: "binary"
+      min_bound: 0.0
+      max_bound: 1.0
+      description: "Compressor outlet valve electrical signal"
+    - name: "Towers"
+      unit: "binary"
+      min_bound: 0.0
+      max_bound: 1.0
+      description: "Active air-drying tower selector"
+    - name: "MPG"
+      unit: "binary"
+      min_bound: 0.0
+      max_bound: 1.0
+      description: "Load startup signal below 8.2 bar"
+    - name: "LPS"
+      unit: "binary"
+      min_bound: 0.0
+      max_bound: 1.0
+      description: "Low pressure switch below 7 bar"
+    - name: "Pressure_switch"
+      unit: "binary"
+      min_bound: 0.0
+      max_bound: 1.0
+      description: "Air-drying towers discharge switch"
+    - name: "Oil_level"
+      unit: "binary"
+      min_bound: 0.0
+      max_bound: 1.0
+      description: "Low oil level indicator"
+    - name: "Caudal_impulses"
+      unit: "binary"
+      min_bound: 0.0
+      max_bound: 1.0
+      description: "Airflow pulse counter signal"
+
+failure_episodes:
+  - episode_id: "F1"
+    start_time: "2020-04-18T00:00:00"
+    end_time: "2020-04-18T23:59:00"
+    failure_type: "Air leak"
+    severity: "High stress"
+    maintenance_note: "Documented company failure report #1"
+  - episode_id: "F2"
+    start_time: "2020-05-29T23:30:00"
+    end_time: "2020-05-30T06:00:00"
+    failure_type: "Air leak"
+    severity: "High stress"
+    maintenance_note: "Documented company failure report #2 (UCI note references maintenance)"
+  - episode_id: "F3"
+    start_time: "2020-06-05T10:00:00"
+    end_time: "2020-06-07T14:30:00"
+    failure_type: "Air leak"
+    severity: "High stress"
+    maintenance_note: "Maintenance logged 2020-06-08 16:00"
+  - episode_id: "F4"
+    start_time: "2020-07-15T14:30:00"
+    end_time: "2020-07-15T19:00:00"
+    failure_type: "Air leak"
+    severity: "High stress"
+    maintenance_note: "Maintenance logged 2020-07-16 00:00"

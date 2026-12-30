@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MetroSense — Railway APU Health &amp; Maintenance</title>
+  <script src="/assets/plotly.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b111b;
+      --panel: #131c2b;
+      --panel-alt: #182336;
+      --border: #26354d;
+      --text: #e6edf7;
+      --muted: #92a4bf;
+      --accent: #38bdf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .advisory-banner {
+      background: #2f200b;
+      border-bottom: 1px solid #92400e;
+      color: #fde68a;
+      padding: 8px 24px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+    }
+    header h1 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+    header .sub { color: var(--muted); font-size: 13px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, button, input {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    button.warn { background: #92400e; border-color: #fbbf24; color: #fef3c7; }
+    button:hover { opacity: 0.92; }
+    main { padding: 20px 24px; max-width: 1480px; margin: 0 auto; display: grid; gap: 18px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .two-col { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
+    @media (max-width: 1080px) { .two-col { grid-template-columns: 1fr; } }
+    h2 { margin: 0 0 12px; font-size: 15px; color: #cbd5e1; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    }
+    .b-open, .b-confirmed_failure { background: rgba(248, 113, 113, 0.2); color: #fca5a5; }
+    .b-near_failure_precursor, .b-draft { background: rgba(251, 191, 36, 0.2); color: #fde68a; }
+    .b-resolved, .b-normal_ops, .b-confirmed_fault { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+    .b-false_positive, .b-acknowledged { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .scroll-box { max-height: 340px; overflow-y: auto; }
+    .mini-actions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+    .mini-actions button { padding: 3px 8px; font-size: 11px; }
+    #health-chart, #sensor-chart { width: 100%; height: 300px; }
+  </style>
+</head>
+<body>
+  <div class="advisory-banner">
+    <span><strong>ADVISORY DIAGNOSTIC SIMULATOR:</strong> MetroSense replays archived MetroPT-3 telemetry for operator review and simulated work-order drafting only. No real railway or compressor control.</span>
+    <span id="health-pill">Connecting...</span>
+  </div>
+
+  <header>
+    <div>
+      <h1>MetroSense — Railway APU Health &amp; Predictive Maintenance</h1>
+      <div class="sub">Asset: <code id="asset-id">APU-METRO-PT3-01</code> | Dataset: UCI MetroPT-3 (1,516,948 rows, 0.1 Hz, CC BY 4.0)</div>
+    </div>
+    <div class="controls">
+      <label for="model-select" style="font-size:12px;color:var(--muted);">Detector</label>
+      <select id="model-select">
+        <option value="autoencoder">Temporal Autoencoder (PyTorch)</option>
+        <option value="isolation_forest">Isolation Forest</option>
+        <option value="zscore">Robust Rolling Z-Score</option>
+      </select>
+      <button id="btn-seek-f1">Seek Near F1 (Apr 18)</button>
+      <button id="btn-seek-f3">Seek Near F3 (Jun 05)</button>
+      <button class="primary" id="btn-step-25">Replay +25 Windows</button>
+      <button class="primary" id="btn-step-100">Replay +100 Windows</button>
+      <button class="warn" id="btn-reset">Reset Replay</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Replay Cursor</div>
+        <div class="kpi-val" id="kpi-cursor">—</div>
+        <div class="kpi-sub" id="kpi-cursor-ts">Waiting for replay</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Alerts Opened / Deduped</div>
+        <div class="kpi-val" id="kpi-alerts">0 / 0</div>
+        <div class="kpi-sub" id="kpi-active-alert">No active alert</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Work-Order Drafts</div>
+        <div class="kpi-val" id="kpi-wo">0</div>
+        <div class="kpi-sub">Idempotent simulated drafts</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Data Integrity Audit</div>
+        <div class="kpi-val" id="kpi-data">—</div>
+        <div class="kpi-sub" id="kpi-jitter">8 monthly Parquet partitions</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Asset Health Score &amp; Frozen Calibration Threshold</h2>
+      <div id="health-chart"></div>
+      <div id="sensor-chart" style="margin-top:8px;"></div>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>Alert Queue, Sensor Explanations &amp; Operator Review</h2>
+        <div class="scroll-box">
+          <table>
+            <thead>
+              <tr>
+                <th>Time &amp; Zone</th>
+                <th>Score / Thr</th>
+                <th>Explanation &amp; Top Sensors</th>
+                <th>Status &amp; Actions</th>
+              </tr>
+            </thead>
+            <tbody id="alerts-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Work-Order Drafts &amp; Maintenance History</h2>
+        <div class="scroll-box">
+          <table>
+            <thead>
+              <tr>
+                <th>Work Order</th>
+                <th>Priority &amp; Status</th>
+                <th>Recommended Action</th>
+              </tr>
+            </thead>
+            <tbody id="wo-body"></tbody>
+          </table>
+          <h2 style="margin-top:16px;">Audit History</h2>
+          <table>
+            <thead>
+              <tr><th>Time</th><th>Event</th><th>Details</th></tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Chronological Benchmark Comparison (Untouched Apr–Aug Test Set, Identical Windows)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Confirmed Failure Recall</th>
+            <th>Precursor+Failure Recall</th>
+            <th>False Alarms / Day (Out Buffer)</th>
+            <th>Time Under Alarm</th>
+            <th>Alerts Opened (Raw Hits)</th>
+            <th>Scoring Latency p50 / p95</th>
+            <th>Replay Speed</th>
+          </tr>
+        </thead>
+        <tbody id="benchmark-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
