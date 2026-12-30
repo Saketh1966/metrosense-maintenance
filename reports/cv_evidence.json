@@ -1,0 +1,108 @@
+{
+  "project_id": "01",
+  "project_title": "MetroSense — Railway Equipment Health & Maintenance",
+  "status": "COMPLETE",
+  "repo_url": "https://github.com/Saketh1966/metrosense-maintenance",
+  "visibility": "private",
+  "implementation_commit_hash": "9242a6b74807719a14c676517bb37a2e848e5455",
+  "date": "2026-12-30",
+  "one_line_overview": "End-to-end compressor telemetry ingestion, chronological anomaly detection, stateful replay worker, alert deduplication, and operator review console on 1.52M real metro APU observations.",
+  "candidate_bullets": [
+    "Built MetroSense on 1.52M UCI MetroPT-3 rows; 1D-CNN autoencoder hit 4/4 recall with 0.46ms p95 scoring latency.",
+    "Cut 4,994 raw threshold crossings to 53 alerts (0.29/day) via hysteresis, cooldown dedup, and SQLite recovery.",
+    "Shipped FastAPI replay worker, Plotly telemetry UI, and idempotent work-order drafts; 5/5 pytest & UI E2E pass."
+  ],
+  "dataset": {
+    "name": "UCI MetroPT-3",
+    "url": "https://archive.ics.uci.edu/dataset/791/metropt+3+dataset",
+    "doi": "10.24432/C5VW3R",
+    "license": "CC BY 4.0",
+    "csv_sha256": "db30ccb4ea402e3c8bf2c99db06e288d4f2a772f6928f9dbe26a920d69793e24",
+    "raw_rows": 1516948,
+    "clean_rows": 1516948,
+    "sensors": 15,
+    "cadence_hz": 0.1,
+    "partitions": 8
+  },
+  "splits_and_leakage_controls": {
+    "train": "2020-02-01T00:00:00 to 2020-03-01T00:00:00 (17,900 windows; scaler fit strictly here)",
+    "calibration": "2020-03-01T00:00:00 to 2020-04-01T00:00:00 (19,200 normal windows; 0.995 quantile threshold frozen)",
+    "untouched_test": "2020-04-01T00:00:00 to 2020-09-01T00:00:00 (89,256 identical windows; 4 failure episodes)"
+  },
+  "hardware_and_training": {
+    "cpu_logical_cores": 16,
+    "ram_gb": 16.42,
+    "python": "3.12.1",
+    "torch": "2.16.0+cpu",
+    "seed": 42,
+    "autoencoder_epochs": 12,
+    "autoencoder_training_seconds": 11.708
+  },
+  "observed_metrics": {
+    "zscore": {
+      "confirmed_episode_recall": "4/4 (1.0)",
+      "false_alarms_per_day_outside_buffer": 0.1374,
+      "time_under_alarm_pct": 4.693,
+      "alerts_opened": 26,
+      "p50_ms": 0.0283,
+      "p95_ms": 0.0457,
+      "throughput_wps": 197280.0
+    },
+    "isolation_forest": {
+      "confirmed_episode_recall": "1/4 (0.25)",
+      "false_alarms_per_day_outside_buffer": 0.1963,
+      "time_under_alarm_pct": 0.383,
+      "alerts_opened": 33,
+      "p50_ms": 7.248,
+      "p95_ms": 9.6374,
+      "throughput_wps": 30164.3
+    },
+    "autoencoder": {
+      "confirmed_episode_recall": "4/4 (1.0)",
+      "false_alarms_per_day_outside_buffer": 0.2879,
+      "time_under_alarm_pct": 5.723,
+      "alerts_opened": 53,
+      "p50_ms": 0.3234,
+      "p95_ms": 0.4579,
+      "throughput_wps": 104525.1,
+      "episode_lead_hours": {
+        "F1": 47.543,
+        "F2": 0.116,
+        "F3": 47.771,
+        "F4": 36.097
+      }
+    }
+  },
+  "synthetic_vs_observed": {
+    "benchmark": "Observed real UCI MetroPT-3 partitions (89,256 windows)",
+    "smoke_e2e": "Observed real MetroPT-3 F3 partition replay + headless Chrome Playwright UI check",
+    "unit_integration_tests": "Deterministic synthetic fixtures for gap/duplicate/missing-channel/restart/idempotency edge cases"
+  },
+  "tests": {
+    "ruff": "exit 0 (0 errors)",
+    "pytest": "exit 0 (5 passed / 5 total, 12.40s)",
+    "smoke_e2e": "exit 0 (16s, 0 browser console/page errors)"
+  },
+  "traceable_files": [
+    "source/metrosense/ingest.py",
+    "source/metrosense/features.py",
+    "source/metrosense/models.py",
+    "source/metrosense/evaluate.py",
+    "source/metrosense/replay.py",
+    "source/metrosense/storage.py",
+    "source/metrosense/api.py",
+    "tests/test_metrosense.py",
+    "reports/data_card.md",
+    "reports/benchmark.json",
+    "reports/benchmark.md",
+    "reports/test_results.txt",
+    "reports/ui_dashboard.png"
+  ],
+  "limitations": [
+    "Single metro compressor asset (Feb-Aug 2020); cross-asset generalization unverified.",
+    "Unlabeled point data with 4 Air leak intervals only.",
+    "Advisory replay and simulated work-order drafts only; no real railway actuation.",
+    "CI workflow placed at ci/github-actions-ci.yml because OAuth token lacks workflow scope."
+  ],
+  "ai_assistance_note": "AI-assisted development via Antigravity under user specification; all training, benchmark, and test artifacts generated and verified locally."
+}
